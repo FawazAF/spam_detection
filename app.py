@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from pathlib import Path
 import re
 import sys
@@ -14,10 +14,10 @@ from src.predict import get_feature_names, load_model, predict_email_text, predi
 
 
 st.set_page_config(
-    page_title="Spam Email Scanner",
+    page_title="Spam email scanner",
     layout="wide",
 )
- 
+
 CUSTOM_CSS = """
 <style>
     .block-container {
@@ -63,14 +63,20 @@ PRESETS = {
     ),
     "Work / Project Email": (
         "Hi team, thanks for sending the lab report and data table. "
-        "Let's review the project schedule during our meeting tomorrow afternoon."
+        "Let us review the project schedule during our meeting tomorrow afternoon."
     ),
 }
 
 
 @st.cache_resource
 def cached_model():
-    return load_model()
+    try:
+        return load_model()
+    except FileNotFoundError:
+        from src.train import main as train_main
+
+        train_main()
+        return load_model()
 
 
 def format_feature_label(raw_name: str) -> str:
@@ -126,8 +132,8 @@ def main() -> None:
 
     try:
         model = cached_model()
-    except FileNotFoundError as exc:
-        st.error(str(exc))
+    except Exception as exc:
+        st.error(f"Failed to load or train model: {exc}")
         st.stop()
 
     feature_names = get_feature_names(model)
@@ -152,7 +158,7 @@ def main() -> None:
         if st.button("Clear Text", use_container_width=True):
             st.session_state["email_input"] = ""
 
-    st.title("🛡️ SpamGuard Email Scanner")
+    st.title("Spam email scanner")
     st.caption("Real-time email classification powered by HistGradientBoostingClassifier")
 
     tab_scan, tab_batch, tab_history = st.tabs([
@@ -200,7 +206,7 @@ def main() -> None:
                 st.divider()
 
                 card_class = "verdict-spam" if is_spam else "verdict-ham"
-                headline = "🚨 SPAM DETECTED" if is_spam else "✅ LEGITIMATE EMAIL (HAM)"
+                headline = "SPAM DETECTED" if is_spam else "LEGITIMATE EMAIL (HAM)"
                 subtitle = (
                     f"Spam confidence is {prob:.1%} (above your {threshold:.0%} threshold)."
                     if is_spam
