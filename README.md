@@ -1,4 +1,4 @@
-#Spam Classifier & Scanner
+# Spam Classifier & Scanner
 
 Modular spam classifier trained on Spambase numeric features (word_freq_*, char_freq_*, and capital_run_length_*), with CLI inference, model comparison, unit tests, an exploratory notebook, and a Streamlit app.
 
